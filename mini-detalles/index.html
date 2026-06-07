@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para ti</title>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding-top: 5vh;
+            padding-bottom: 10vh;
+        }
+
+        #heartBox {
+            position: relative;
+            width: 100vw;
+            height: 60vh; /* Ajustado para mejor proporción en móviles */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .word {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            transition: opacity 0.5s ease-in, transform 0.5s ease-out;
+            opacity: 0;
+            text-shadow: 0 0 3px rgba(0,0,0,0.8);
+            white-space: nowrap;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #ff1a75, #ff4d4d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 26, 117, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            z-index: 20;
+            position: absolute;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 26, 117, 0.6);
+        }
+
+        #bottomSection {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            width: 90%; /* Responsive width */
+            max-width: 800px;
+        }
+
+        .icon-arrow {
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-15px); }
+            60% { transform: translateY(-7px); }
+        }
+
+        #dedication {
+            text-align: center;
+            font-size: 1.3rem;
+            color: #ffd9e6;
+            padding: 30px 40px;
+            background: rgba(255, 26, 117, 0.05);
+            border: 1px solid rgba(255, 26, 117, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(8px);
+            line-height: 1.8;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .highlight {
+            color: #ff4d4d;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+
+        /* ----- MEDIA QUERIES PARA RESPONSIVE ----- */
+        @media (max-width: 768px) {
+            #heartBox {
+                height: 50vh;
+            }
+            #dedication {
+                font-size: 1.1rem;
+                padding: 20px;
+            }
+            .highlight {
+                font-size: 1.2rem;
+            }
+            button {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="tu_cancion.mp3" loop></audio>
+
+    <div id="heartBox">
+        <button id="startBtn">Presiona aquí</button>
+    </div>
+
+    <div id="bottomSection">
+        <svg class="icon-arrow" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff4d4d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <polyline points="19 12 12 19 5 12"></polyline>
+        </svg>
+
+        <div id="dedication">
+            <p>No importa qué tan difícil se ponga el camino o cuántas nubes aparezcan en el horizonte, <span class="highlight">no te rindas</span>.</p>
+            <p>Tienes una luz inmensa y una fuerza interior que a veces ni tú misma alcanzas a ver. Sé que hay días pesados y momentos donde todo parece costar el doble, pero quiero que recuerdes que eres capaz de superar cualquier cosa.</p>
+            <p>Y pase lo que pase, en los días buenos y en los malos, <strong>siempre estaré aquí contigo</strong>. No estás sola; cuentas conmigo para escucharte, para apoyarte y para recordarte lo increíble que eres cada vez que se te olvide. TE QUIERO MUCHO Y LO SABES</p>
+            
+        </div>
+    </div>
+
+    <audio src="Strawberry Guy - Mrs Magic.mp3" autoplay muthed></audio>
+    <script>
+        const words = [
+            "Danna", "Luz", "Paz", "Fuerza", "Arte", 
+            "Magia", "Única", "Fuerte", "Brillo", "Vida", 
+            "Valor", "Sueños", "Alma", "Guía", "Faro", 
+            "Apoyo", "Leal", "Genial", "Hermosa"
+        ];
+        
+        const colors = [
+            "#ff0000", "#ff3333", "#ff6666", "#ff1a75", 
+            "#ff4d94", "#e6005c", "#cc0044", "#ff0066"
+        ];
+
+        const heartBox = document.getElementById('heartBox');
+        const startBtn = document.getElementById('startBtn');
+        const bottomSection = document.getElementById('bottomSection');
+        const bgMusic = document.getElementById('bgMusic');
+
+        let pathPoints = [];
+
+        startBtn.addEventListener('click', () => {
+            bgMusic.play().catch(error => console.log("Autoplay bloqueado o archivo no encontrado."));
+            startBtn.style.display = 'none';
+            calculateHeartPath();
+            drawHeartSuccessively();
+        });
+
+        function calculateHeartPath() {
+            for (let scale = 1; scale > 0.15; scale -= 0.12) {
+                let steps = Math.floor(70 * scale); 
+                
+                for (let i = 0; i < steps; i++) {
+                    let t = (i / steps) * Math.PI * 2;
+                    let x = 16 * Math.pow(Math.sin(t), 3);
+                    let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    
+                    pathPoints.push({ x: x * scale, y: y * scale, scaleFactor: scale });
+                }
+            }
+        }
+
+        function drawHeartSuccessively() {
+            let currentIndex = 0;
+            
+            // Lógica Responsive para JavaScript
+            const isMobile = window.innerWidth < 768;
+            // Si es celular, el multiplicador baja de 14 a 8 para que el corazón sea más compacto
+            const multiplier = isMobile ? 8 : 14; 
+            // Ajuste base de la fuente según pantalla
+            const baseFontSize = isMobile ? 0.2 : 0.4; 
+
+            const intervalId = setInterval(() => {
+                if (currentIndex >= pathPoints.length) {
+                    clearInterval(intervalId);
+                    showDedication();
+                    return;
+                }
+
+                const point = pathPoints[currentIndex];
+                const span = document.createElement('span');
+                span.className = 'word';
+                
+                span.textContent = words[Math.floor(Math.random() * words.length)];
+                span.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+                span.style.left = `calc(50% + ${point.x * multiplier}px)`;
+                span.style.top = `calc(50% + ${point.y * multiplier}px)`;
+
+                const fontSize = (point.scaleFactor * (isMobile ? 0.7 : 0.9)) + baseFontSize;
+                span.style.fontSize = `${fontSize}rem`;
+
+                heartBox.appendChild(span);
+                
+                setTimeout(() => {
+                    span.style.opacity = 1;
+                    span.style.transform = 'translate(-50%, -50%) scale(1)';
+                }, 10);
+
+                currentIndex++;
+            }, 30); 
+        }
+
+        function showDedication() {
+            setTimeout(() => {
+                bottomSection.style.opacity = 1;
+                // Scroll automático un poco más centrado en la pantalla
+                bottomSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 800); 
+        }
+    </script>
+</body>
+</html>
